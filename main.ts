@@ -2,7 +2,7 @@
 // game (game/, plain files a desktop browser loads offline, no library and
 // no network request) and its four screenshots to /output, then writes
 // /output/dossier.json with the vendored make.fun library so the judge can
-// read the entry: six painted scenes, eight differences hidden in each pair.
+// read the entry: ten painted scenes, eight differences hidden in each pair.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
