@@ -9,12 +9,20 @@ hand-painted canvas scenes: a harbor at dawn, an alpine cabin, a desert
 oasis, a mushroom forest under a crescent moon, a rooftop garden at dusk and
 a coral cove. Each pair of near-identical pictures hides 8 differences — a
 flag that changed colour, an owl that closed its eyes, a cat whose tail
-curled higher. Circle them on either picture before the light fades; streaks
-pay extra, wrong clicks cost 5 seconds, a hint makes the lantern glow for
-150 points, and the brass lens magnifies wherever you point. Played with
-mouse or keyboard (arrows + Enter, Tab swaps panels, H hint, L lens, P pause,
-M mute, 1–6 jump scenes), with synthesized chimes and no network requests —
-every scene is drawn by the game's own code.
+curled higher. The scenes are layered like picture-book plates — distant
+ridges and skylines behind the action, sun-glitter on the harbor water,
+snow-dusted pines and a frozen pond at the cabin, mist and ferns in the
+mushroom forest, a jellyfish drifting over the coral — all of it seeded and
+identical on both panels, so the only differences are the eight planted ones,
+finished with a soft vignette and paper grain. Circle them on either picture
+before the light fades; streaks pay extra, wrong clicks cost 5 seconds, a
+hint makes the lantern glow for 150 points, and the brass lens magnifies
+wherever you point. Three difficulties (D) trade time against pay: Relaxed
+gives 40% more clock at 0.8× points, Brisk cuts the clock to 0.72× and pays
+1.5×. Clearing a scene showers both pictures in confetti. Played with mouse
+or keyboard (arrows + Enter, Tab swaps panels, H hint, L lens, P pause,
+M mute, D difficulty, 1–6 jump scenes), with synthesized chimes and no
+network requests — every scene is drawn by the game's own code.
 
 ## Run it
 
