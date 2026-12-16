@@ -1,6 +1,7 @@
-// Game state and rules: six scenes, eight differences each, a clock that
+// Game state and rules: eight scenes, eight differences each, a clock that
 // wrong clicks and hints can hurt, streaks that pay, a lens for close work,
-// three difficulties (D), and confetti when a scene clears.
+// three difficulties (D), a title screen, run-wide stats for the clear/win
+// summaries, and confetti when a scene clears.
 
 import { RULES, DIFFICULTIES } from './config.js';
 import { SCENES } from './scenes.js';
@@ -12,12 +13,19 @@ export class Game {
     this.difficulty = 1; // index into DIFFICULTIES
     this.score = 0;
     this.totalFound = 0;
-    this.state = 'play'; // play | clear | over | win | paused
+    this.runBestStreak = 0;
+    this.runHints = 0;
+    this.runWrong = 0;
+    this.clock = 0; // shared ambient-animation clock, frozen while paused
+    this.state = 'title'; // title | play | clear | over | win | paused
     this.lens = { on: false, panel: 0, x: 300, y: 235 };
     this.cursor = { panel: 0, x: 300, y: 235, visible: false };
     this.message = '';
     this.messageUntil = 0;
     this.startScene(0, true);
+    this.state = 'title';
+    this.message = '';
+    this.messageUntil = 0;
   }
 
   get scene() {
@@ -37,6 +45,9 @@ export class Game {
     if (resetScore) {
       this.score = 0;
       this.totalFound = 0;
+      this.runBestStreak = 0;
+      this.runHints = 0;
+      this.runWrong = 0;
     }
     this.found = new Set();
     this.foundAt = new Map();
@@ -61,6 +72,11 @@ export class Game {
 
   /** A click (or Enter) at panel-space x,y on panel 0 (left) or 1 (right). */
   pick(panel, x, y) {
+    if (this.state === 'title') {
+      this.startScene(0, true);
+      this.onEvent('click', this.scene.title);
+      return;
+    }
     if (this.state === 'clear') return this.next();
     if (this.state === 'over') return this.restartScene();
     if (this.state === 'win') return this.startScene(0, true);
@@ -75,6 +91,7 @@ export class Game {
       this.totalFound += 1;
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
+      this.runBestStreak = Math.max(this.runBestStreak, this.streak);
       const gained = Math.round(
         (RULES.findPoints + (this.streak - 1) * RULES.streakBonus)
         * DIFFICULTIES[this.difficulty].score,
@@ -130,6 +147,12 @@ export class Game {
   cycleDifficulty() {
     this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length;
     const d = DIFFICULTIES[this.difficulty];
+    if (this.state === 'title') {
+      this.sceneSeconds = Math.round(this.scene.seconds * d.time);
+      this.timeLeft = this.sceneSeconds;
+      this.onEvent('click', `${d.name} difficulty.`);
+      return;
+    }
     this.restartScene();
     this.say(`${d.name} pace — ${this.sceneSeconds}s on the clock, finds pay ×${d.score}`, 3);
     this.onEvent('click', `${d.name} difficulty.`);
@@ -149,6 +172,8 @@ export class Game {
   }
 
   clearScene() {
+    this.runHints += this.hintsUsed;
+    this.runWrong += this.wrongClicks;
     const bonus = Math.ceil(this.timeLeft) * RULES.sceneClearBonusPerSecond;
     this.score += bonus;
     this.clearBonus = bonus;
@@ -183,6 +208,7 @@ export class Game {
   }
 
   tick(dt) {
+    if (this.state !== 'paused') this.clock += dt;
     const now = performance.now() / 1000;
     this.wrongMarks = this.wrongMarks.filter((m) => now - m.at < 0.9);
     this.particles = this.particles.filter((p) => now - p.born < 0.85);

@@ -1,4 +1,5 @@
-// Screenshot staging behind ?shot=cover|alpine|rooftop|coral. Each scene is
+// Screenshot staging behind ?shot=cover|alpine|rooftop|coral|market|railway.
+// Each scene is
 // the real game mid-hunt: some differences already circled, several still
 // hidden, the counter showing how many remain — exactly what a player sees.
 // Staging keeps the pictures themselves unobstructed: no toast banner over
@@ -27,6 +28,17 @@ const STAGES = {
     scene: 5, found: ['turtleSpot', 'fish', 'coral'],
     score: 7410, streak: 4, timeLeft: 64, difficulty: 1, lens: null,
   },
+  // Night market, the new seventh scene: gate lantern, oranges and the cat
+  // circled; awning, pennant, sign, window and steamer still hiding.
+  market: {
+    scene: 6, found: ['bigLantern', 'oranges', 'cat'],
+    score: 8960, streak: 3, timeLeft: 92, difficulty: 1, lens: null,
+  },
+  // Autumn railway, the new eighth scene.
+  railway: {
+    scene: 7, found: ['carColor', 'hat', 'pumpkinFace'],
+    score: 10480, streak: 3, timeLeft: 84, difficulty: 1, lens: null,
+  },
 };
 
 export function stageShot(name, game) {
@@ -38,7 +50,9 @@ export function stageShot(name, game) {
     game.found.add(id);
     game.foundAt.set(id, now - 2);
   }
-  game.totalFound = stage.found.length;
+  game.totalFound = stage.scene * 8 + stage.found.length;
+  game.runBestStreak = stage.streak;
+  game.clock = 14; // freeze ambient animation at a lively, deterministic phase
   game.score = stage.score;
   game.streak = stage.streak;
   game.bestStreak = stage.streak;

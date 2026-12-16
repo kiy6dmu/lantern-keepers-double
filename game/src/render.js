@@ -1,6 +1,7 @@
 // Draws the whole stage: lantern-lit frame, header with score/clock/remaining
-// counter, the two painted panels with found markers, hint glow, lens,
-// particles, footer buttons and the clear/over/win overlays.
+// counter, the two painted panels (ambient animation on the shared clock)
+// with found markers, hint glow, lens, particles, footer buttons, the title
+// screen and the clear/over/win summary overlays.
 
 import { FIELD, PANEL, PALETTE, FONT, FONT_UI, RULES } from './config.js';
 import { SCENES } from './scenes.js';
@@ -34,6 +35,9 @@ function chip(ctx, x, y, w, label, value, accent = PALETTE.ink) {
   text(ctx, value, x + 14, y + 37, 22, accent);
 }
 
+// Scene selector dots in the footer; main.js hit-tests the same geometry.
+export const SCENE_DOT = { x0: 856, step: 52, y: 663, r: 19 };
+
 function panelOrigin(panel) {
   return { x: panel === 0 ? PANEL.leftX : PANEL.rightX, y: PANEL.top };
 }
@@ -49,7 +53,7 @@ function drawPanel(ctx, game, panel, now) {
   ctx.roundRect(ox, oy, PANEL.width, PANEL.height, 12);
   ctx.clip();
   ctx.translate(ox, oy);
-  scene.paint(ctx, (id) => panel === 1 && scene.diffs.some((d) => d.id === id));
+  scene.paint(ctx, (id) => panel === 1 && scene.diffs.some((d) => d.id === id), game.clock);
   panelFinish(ctx);
   // hint glow on both pictures
   if (game.hintId && now < game.hintUntil) {
@@ -116,7 +120,7 @@ function drawLens(ctx, game) {
   ctx.scale(RULES.lensZoom, RULES.lensZoom);
   ctx.translate(-game.lens.x, -game.lens.y);
   const scene = game.scene;
-  scene.paint(ctx, (id) => game.lens.panel === 1 && scene.diffs.some((d) => d.id === id));
+  scene.paint(ctx, (id) => game.lens.panel === 1 && scene.diffs.some((d) => d.id === id), game.clock);
   panelFinish(ctx);
   for (const d of scene.diffs) {
     if (game.found.has(d.id)) ring(ctx, d.x, d.y, Math.max(25, d.r - 2), PALETTE.found, 4);
@@ -147,17 +151,52 @@ function overlay(ctx, title, lines, action, celebrate = false) {
     star(ctx, 860, 250, 1.5);
     star(ctx, 640, 168, 1.9);
   }
-  rr(ctx, 390, 196, 500, 300, 24, '#1d2440');
+  const h = 258 + lines.length * 30;
+  const y = (FIELD.height - h) / 2;
+  rr(ctx, 370, y, 540, h, 24, '#1d2440');
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(390, 196, 500, 300, 24);
+  ctx.roundRect(370, y, 540, h, 24);
   ctx.stroke();
-  lantern(ctx, 640, 262, 1.05);
-  text(ctx, title, 640, 322, 40, PALETTE.ink, 'center', FONT, 700);
-  lines.forEach((str, i) => text(ctx, str, 640, 366 + i * 30, 19, PALETTE.muted, 'center'));
-  rr(ctx, 520, 432, 240, 48, 24, PALETTE.gold);
-  text(ctx, action, 640, 457, 19, '#33270a', 'center');
+  lantern(ctx, 640, y + 62, 1.05);
+  text(ctx, title, 640, y + 122, 38, PALETTE.ink, 'center', FONT, 700);
+  lines.forEach((str, i) => text(ctx, str, 640, y + 164 + i * 30, 19, PALETTE.muted, 'center'));
+  rr(ctx, 510, y + h - 66, 260, 48, 24, PALETTE.gold);
+  text(ctx, action, 640, y + h - 41, 19, '#33270a', 'center');
+}
+
+function titleOverlay(ctx, game) {
+  ctx.fillStyle = 'rgba(10,13,26,0.62)';
+  ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+  const rand = rng(777);
+  for (let i = 0; i < 60; i++) {
+    ctx.globalAlpha = 0.3 + rand() * 0.6;
+    circle(ctx, rand() * FIELD.width, rand() * FIELD.height, 1.6, '#ffe8c8');
+  }
+  ctx.globalAlpha = 1;
+  rr(ctx, 330, 92, 620, 536, 28, '#1d2440');
+  ctx.strokeStyle = PALETTE.gold;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(330, 92, 620, 536, 28);
+  ctx.stroke();
+  lantern(ctx, 640, 168, 1.3);
+  text(ctx, "The Lantern Keeper's Double", 640, 240, 42, PALETTE.ink, 'center', FONT, 700);
+  text(ctx, 'Eight picture-book scenes, each hiding 8 differences.', 640, 282, 19, PALETTE.muted, 'center');
+  text(ctx, 'Circle them on either picture before the light fades.', 640, 310, 19, PALETTE.muted, 'center');
+  text(ctx, 'Streaks pay extra · wrong click −5s · hint −150 · lens magnifies', 640, 346, 16, PALETTE.gold, 'center');
+  SCENES.forEach((scene, i) => {
+    const x = i % 2 ? 676 : 404;
+    const y = 392 + Math.floor(i / 2) * 34;
+    circle(ctx, x, y, 13, 'rgba(255,255,255,0.12)');
+    text(ctx, String(i + 1), x, y + 1, 14, PALETTE.gold, 'center');
+    text(ctx, scene.title, x + 24, y + 1, 17, PALETTE.ink, 'left');
+  });
+  rr(ctx, 500, 544, 280, 54, 27, PALETTE.gold);
+  text(ctx, 'Begin the hunt', 640, 572, 21, '#33270a', 'center');
+  text(ctx, `Click or press Enter · D difficulty (${game.difficultyName}) · 1–8 jump scenes`,
+    640, 612, 14, PALETTE.muted, 'center');
 }
 
 export function draw(ctx, game, now) {
@@ -205,9 +244,9 @@ export function draw(ctx, game, now) {
     text(ctx, b.label(game), b.x + b.w / 2, b.y + b.h / 2 + 1, 16, active ? '#33270a' : PALETTE.ink, 'center');
   }
   SCENES.forEach((s, i) => {
-    const x = 884 + i * 52;
-    circle(ctx, x, 663, 19, i === game.sceneIndex ? PALETTE.gold : 'rgba(255,255,255,0.12)');
-    text(ctx, String(i + 1), x, 664, 16, i === game.sceneIndex ? '#33270a' : PALETTE.muted, 'center');
+    const x = SCENE_DOT.x0 + i * SCENE_DOT.step;
+    circle(ctx, x, SCENE_DOT.y, SCENE_DOT.r, i === game.sceneIndex ? PALETTE.gold : 'rgba(255,255,255,0.12)');
+    text(ctx, String(i + 1), x, SCENE_DOT.y + 1, 16, i === game.sceneIndex ? '#33270a' : PALETTE.muted, 'center');
   });
   text(ctx, 'Click either picture · wrong click −5s', 24, 618, 14, PALETTE.muted);
   text(ctx, 'Arrows + Enter · D difficulty', 1256, 618, 14, PALETTE.muted, 'right');
@@ -224,19 +263,29 @@ export function draw(ctx, game, now) {
     text(ctx, game.message, 640, 619, 17, PALETTE.ink, 'center');
   }
 
-  if (game.state === 'paused') {
+  if (game.state === 'title') {
+    titleOverlay(ctx, game);
+  } else if (game.state === 'paused') {
     overlay(ctx, 'Paused', ['The lantern waits. The clock is stopped.'], 'Resume  (P)');
   } else if (game.state === 'clear') {
     overlay(ctx, `${game.scene.title} cleared!`,
-      [`All ${game.scene.diffs.length} differences circled.`, `Time bonus +${game.clearBonus} · Score ${game.score}`],
+      [`All ${game.scene.diffs.length} differences circled.`,
+       `Time bonus +${game.clearBonus} · Score ${game.score}`,
+       `Best streak ×${Math.max(1, game.bestStreak)} · ${game.totalFound} of ${SCENES.length * 8} found`,
+       `Scene ${game.sceneIndex + 1} of ${SCENES.length} done · ${game.hintsUsed} hint${game.hintsUsed === 1 ? '' : 's'} · ${game.wrongClicks} wrong`],
       `Next: ${SCENES[game.sceneIndex + 1].title}`, true);
   } else if (game.state === 'over') {
     overlay(ctx, 'The light faded…',
-      [`${game.remaining} difference${game.remaining === 1 ? '' : 's'} stayed hidden in ${game.scene.title}.`, `Score ${game.score}`],
+      [`${game.remaining} difference${game.remaining === 1 ? '' : 's'} stayed hidden in ${game.scene.title}.`,
+       `Score ${game.score} · Best streak ×${Math.max(1, game.bestStreak)}`,
+       `${game.totalFound} of ${SCENES.length * 8} found so far`],
       'Try this scene again');
   } else if (game.state === 'win') {
     overlay(ctx, 'Keeper of every light!',
-      [`All ${SCENES.length} scenes cleared — ${game.totalFound} differences found.`, `Final score ${game.score}`],
+      [`All ${SCENES.length} scenes cleared — ${game.totalFound} differences found.`,
+       `Final score ${game.score}`,
+       `Best streak ×${Math.max(1, game.runBestStreak)} · ${game.runHints} hint${game.runHints === 1 ? '' : 's'} · ${game.runWrong} wrong clicks`,
+       `Pace: ${game.difficultyName}`],
       'Play again', true);
   }
 }
