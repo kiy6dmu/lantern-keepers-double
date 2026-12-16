@@ -1,6 +1,6 @@
 // Boot, input and the frame loop. Mouse clicks either panel; the arrow keys
 // move a gold ring and Enter picks; H hints, L toggles the lens, P pauses,
-// M mutes, D cycles difficulty, 1-8 jump between scenes.
+// M mutes, D cycles difficulty, 1-9 and 0 jump between the ten scenes.
 // ?shot=<name> stages a screenshot scene.
 
 import { FIELD, PANEL } from './config.js';
@@ -121,7 +121,7 @@ window.addEventListener('keydown', (event) => {
   else if (key === 'p' || key === 'escape') pressButton('pause');
   else if (key === 'm') pressButton('mute');
   else if (key === 'd') game.cycleDifficulty();
-  else if (/^[1-8]$/.test(key)) game.startScene(Number(key) - 1);
+  else if (/^[0-9]$/.test(key)) game.startScene(key === '0' ? 9 : Number(key) - 1);
 });
 
 let last = performance.now();

@@ -1,4 +1,4 @@
-// The eight painted scenes. Each paint(ctx, alt, t) draws one panel; alt(id)
+// The ten painted scenes. Each paint(ctx, alt, t) draws one panel; alt(id)
 // is true only on the right-hand panel for that planted difference, so the
 // two pictures differ in exactly the eight listed places and nowhere else.
 // t is the shared ambient clock: drifting clouds, falling snow and leaves,
@@ -1291,6 +1291,431 @@ function railway(ctx, alt, t = 0) {
   drifting(ctx, t, 220, 118, 0.6, 16, (x, y, sc) => bird(ctx, x, y, sc, 'rgba(107,58,42,0.8)'));
 }
 
+function winter(ctx, alt, t = 0) {
+  // Dusk over a village ice rink: clock tower, lit cottages, lamp posts and
+  // bunting over the ice, skaters gliding through falling snow.
+  sky(ctx, [[0, '#2b3566'], [0.42, '#5a4a7e'], [0.7, '#c97a6a'], [1, '#e8a06a']]);
+  glow(ctx, 76, 70, 58, 'rgba(240,232,200,0.35)');
+  circle(ctx, 76, 70, 24, '#f6ecd2');
+  circle(ctx, 88, 62, 21, '#343a68');
+  speckles(ctx, 211, 90, 0, 4, 600, 190, '#ffe8c8', 1.4);
+  sparkle(ctx, 452, 48, 0.8, 'rgba(255,240,200,0.9)');
+  sparkle(ctx, 196, 36, 0.6, 'rgba(255,240,200,0.8)');
+  cloud(ctx, 300, 58, 0.72, 'rgba(255,205,190,0.75)');
+  cloud(ctx, 516, 112, 0.52, 'rgba(255,205,190,0.6)');
+  cloud(ctx, 150, 118, 0.46, 'rgba(255,214,200,0.5)');
+  // snowy hills behind the village
+  ellipse(ctx, 90, 330, 300, 92, '#8d84b8');
+  ellipse(ctx, 520, 326, 300, 88, '#7d74a8');
+  ellipse(ctx, 300, 348, 400, 82, '#a89cc4');
+  // cottages flanking the clock tower
+  house(ctx, 30, 314, 92, 76, '#f3e5c3', '#8a3b4a', [true, true]);
+  house(ctx, 452, 314, 98, 82, '#bcd6e8', '#33566b', [true, !alt('window')]);
+  house(ctx, 356, 314, 72, 58, '#e8b4a0', '#6b4a6e', [true, true]);
+  house(ctx, 150, 314, 66, 54, '#cfe0c0', '#7a4a2e', [true, true]);
+  // chimney smoke over the left cottage; the double adds a third puff
+  circle(ctx, 110, 194, 9, 'rgba(255,246,235,0.9)');
+  circle(ctx, 124, 176, 12, 'rgba(255,246,235,0.82)');
+  if (alt('smoke')) circle(ctx, 142, 152, 15, 'rgba(255,246,235,0.78)');
+  // clock tower at the head of the rink
+  rr(ctx, 268, 158, 64, 156, 4, '#7a6d94');
+  rr(ctx, 300, 158, 32, 156, 4, 'rgba(40,30,70,0.16)');
+  for (let i = 0; i < 5; i++) line(ctx, 272, 186 + i * 26, 328, 186 + i * 26, 'rgba(50,40,80,0.28)', 2.4);
+  poly(ctx, [[258, 162], [342, 162], [300, 92]], '#33566b');
+  poly(ctx, [[300, 92], [342, 162], [312, 162]], 'rgba(0,0,0,0.16)');
+  line(ctx, 272, 140, 328, 140, 'rgba(255,255,255,0.75)', 4);
+  line(ctx, 300, 92, 300, 76, '#f2c14e', 3.4);
+  circle(ctx, 300, 72, 5, '#f2c14e');
+  glow(ctx, 300, 196, 44, 'rgba(255,214,106,0.35)');
+  circle(ctx, 300, 196, 27, '#f6ecd2');
+  ring(ctx, 300, 196, 27, '#8a6a1c', 4);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    line(ctx, 300 + Math.cos(a) * 20, 196 + Math.sin(a) * 20,
+      300 + Math.cos(a) * 24, 196 + Math.sin(a) * 24, '#4a3a20', 2.4);
+  }
+  // the hands: five o'clock in the first light, nine in the double
+  const hourA = alt('clock') ? Math.PI : Math.PI * 0.42;
+  line(ctx, 300, 196, 300 + Math.cos(hourA) * 14, 196 + Math.sin(hourA) * 14, '#33270a', 4.4);
+  line(ctx, 300, 196, 300, 176, '#33270a', 3.4);
+  circle(ctx, 300, 196, 3.6, '#8a6a1c');
+  rr(ctx, 287, 268, 26, 46, 12, '#4a3220');
+  circle(ctx, 306, 292, 2.6, '#f2c14e');
+  lantern(ctx, 262, 252, 0.66);
+  lantern(ctx, 338, 252, 0.66);
+  // snow ground and the rink
+  ctx.fillStyle = '#eef4fc';
+  ctx.fillRect(0, 314, 600, 156);
+  ellipse(ctx, 110, 338, 190, 28, '#ddeaf8');
+  ellipse(ctx, 520, 452, 210, 36, '#ddeaf8');
+  speckles(ctx, 223, 80, 0, 320, 600, 466, '#c4d8ee', 1.5);
+  ellipse(ctx, 300, 406, 252, 58, '#a8cfe8');
+  ellipse(ctx, 300, 404, 240, 52, '#c8e4f6');
+  ellipse(ctx, 300, 402, 206, 41, '#d9eefb');
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(300, 404, 168, 32, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(140,180,215,0.55)';
+  ctx.lineWidth = 2.2;
+  for (const [rx, ry, rw] of [[196, 424, 74], [404, 392, 88], [300, 442, 120], [150, 392, 54]]) {
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, rw / 2, rw / 9, 0, Math.PI * 0.15, Math.PI * 0.9);
+    ctx.stroke();
+  }
+  // low fence along the back of the ice
+  for (let i = 0; i < 11; i++) {
+    const fx = 84 + i * 43;
+    const fy = 356 - Math.sin((i / 10) * Math.PI) * 9;
+    rr(ctx, fx, fy, 6, 26, 2, '#7a5230');
+    circle(ctx, fx + 3, fy - 2, 4.6, '#ffffff');
+  }
+  ctx.strokeStyle = '#8a5f38';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(80, 366);
+  ctx.quadraticCurveTo(300, 344, 524, 366);
+  ctx.stroke();
+  // pines; the tall one on the left may wear a star
+  pine(ctx, 168, 332, 0.68, '#1e4d3a', '#2e7d54', true);
+  pine(ctx, 424, 334, 0.6, '#1e4d3a', '#2e7d54', true);
+  pine(ctx, 556, 374, 1.08, '#1e4d3a', '#2e7d54', true);
+  pine(ctx, 58, 370, 1.24, '#1e4d3a', '#2e7d54', true);
+  if (alt('star')) {
+    glow(ctx, 58, 238, 26, 'rgba(255,214,106,0.6)');
+    star(ctx, 58, 238, 1.15);
+  }
+  // lamp posts with bunting strung between them over the ice
+  const lampPost = (x, lit) => {
+    line(ctx, x, 394, x, 300, '#33415e', 6);
+    rr(ctx, x - 11, 388, 22, 9, 3, '#33415e');
+    if (lit) glow(ctx, x, 290, 34 + flicker(t, x) * 18, 'rgba(255,190,90,0.5)');
+    rr(ctx, x - 10, 276, 20, 26, 5, lit ? '#ffd76a' : '#5a6274');
+    poly(ctx, [[x - 14, 278], [x + 14, 278], [x, 262]], '#33415e');
+    line(ctx, x, 276, x, 302, 'rgba(51,65,94,0.7)', 2.4);
+    ellipse(ctx, x, 398, 26, 5, 'rgba(160,190,220,0.5)');
+  };
+  lampPost(96, true);
+  lampPost(504, !alt('lamp'));
+  ctx.strokeStyle = 'rgba(40,32,60,0.85)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(96, 296);
+  ctx.quadraticCurveTo(300, 346, 504, 296);
+  ctx.stroke();
+  const pennantColors = ['#e5534b', '#f2c14e', '#2c8c7a', '#ff8fab', '#6ab0e0'];
+  for (let i = 0; i < 9; i++) {
+    const tt = (i + 0.5) / 9;
+    const x = (1 - tt) * (1 - tt) * 96 + 2 * (1 - tt) * tt * 300 + tt * tt * 504;
+    const y = (1 - tt) * (1 - tt) * 296 + 2 * (1 - tt) * tt * 346 + tt * tt * 296;
+    const color = i === 4 && alt('pennant') ? '#7a4a9e' : pennantColors[i % pennantColors.length];
+    poly(ctx, [[x - 12, y], [x + 12, y], [x, y + 25]], color);
+  }
+  // skaters: coat, trailing scarf, arms out for balance, blades on the ice
+  const skater = (x, y, s, coat, hat, scarf, flip = 1) => {
+    ellipse(ctx, x, y + 3 * s, 30 * s, 5.5 * s, 'rgba(120,160,200,0.45)');
+    line(ctx, x - 4 * s, y - 30 * s, x - 14 * s, y - 2 * s, '#33415e', 6 * s);
+    line(ctx, x + 5 * s, y - 30 * s, x + 17 * s, y - 6 * s, '#33415e', 6 * s);
+    line(ctx, x - 22 * s, y, x - 6 * s, y, '#8a8f9c', 3 * s);
+    line(ctx, x + 9 * s, y - 4 * s, x + 25 * s, y - 4 * s, '#8a8f9c', 3 * s);
+    poly(ctx, [[x - 14 * s, y - 28 * s], [x + 14 * s, y - 28 * s],
+      [x + 10 * s, y - 56 * s], [x - 10 * s, y - 56 * s]], coat);
+    line(ctx, x - 9 * s, y - 50 * s, x - 28 * s, y - 38 * s, coat, 7 * s);
+    line(ctx, x + 9 * s, y - 50 * s, x + 27 * s, y - 58 * s, coat, 7 * s);
+    circle(ctx, x - 29 * s, y - 37 * s, 5 * s, hat);
+    circle(ctx, x + 28 * s, y - 59 * s, 5 * s, hat);
+    // scarf streaming behind, against the direction of travel
+    poly(ctx, [[x - flip * 6 * s, y - 56 * s], [x - flip * 36 * s, y - 48 * s],
+      [x - flip * 34 * s, y - 39 * s], [x - flip * 5 * s, y - 47 * s]], scarf);
+    rr(ctx, x - 11 * s, y - 60 * s, 22 * s, 8 * s, 4 * s, scarf);
+    circle(ctx, x, y - 68 * s, 11 * s, '#e8b48c');
+    ctx.fillStyle = hat;
+    ctx.beginPath();
+    ctx.arc(x, y - 70 * s, 11.5 * s, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    rr(ctx, x - 12 * s, y - 73 * s, 24 * s, 5.5 * s, 2.6 * s, hat);
+    circle(ctx, x, y - 83 * s, 4.6 * s, '#ffffff');
+    circle(ctx, x + flip * 5 * s, y - 67 * s, 1.9 * s, '#22304a');
+    circle(ctx, x + flip * 8 * s, y - 62 * s, 3.4 * s, 'rgba(240,150,150,0.7)');
+  };
+  skater(408, 416, 0.94, '#2c6e9e', '#f2c14e', '#ffd76a', -1);
+  skater(318, 444, 0.68, '#7a4a9e', '#ff8fab', '#ff8fab', 1);
+  skater(202, 430, 1.1, '#c0392b', '#2e7d54', alt('scarf') ? '#2c8c7a' : '#f2c14e', 1);
+  // bench, cocoa crates and a sled at the rink edge
+  rr(ctx, 452, 438, 96, 9, 4, '#7a5230');
+  rr(ctx, 452, 420, 96, 8, 4, '#8a5f38');
+  for (const bx of [460, 532]) rr(ctx, bx, 428, 8, 30, 2, '#5d3d24');
+  rr(ctx, 470, 406, 30, 15, 4, '#b5533c');
+  circle(ctx, 478, 404, 5, '#ffd76a');
+  circle(ctx, 492, 404, 5, '#ff8fab');
+  rr(ctx, 36, 446, 84, 9, 4, '#2c8c7a');
+  line(ctx, 44, 458, 114, 458, '#8a5a36', 4);
+  line(ctx, 52, 455, 52, 458, '#8a5a36', 4);
+  line(ctx, 106, 455, 106, 458, '#8a5a36', 4);
+  if (alt('dog')) {
+    const dx = 428;
+    const dy = 446;
+    ellipse(ctx, dx, dy + 12, 24, 4.5, 'rgba(160,190,220,0.55)');
+    ellipse(ctx, dx, dy, 19, 13, '#c98f52');
+    circle(ctx, dx + 17, dy - 12, 10.5, '#d8a05e');
+    ellipse(ctx, dx + 11, dy - 16, 5, 9, '#8a5a36', 0.5);
+    circle(ctx, dx + 21, dy - 14, 2.2, '#22304a');
+    ellipse(ctx, dx + 26, dy - 7, 6, 4, '#e8c98a');
+    circle(ctx, dx + 31, dy - 8, 2.4, '#22304a');
+    rr(ctx, dx + 8, dy - 6, 13, 6, 3, '#c0392b');
+    for (const lx of [-12, 10]) line(ctx, dx + lx, dy + 8, dx + lx, dy + 15, '#b97e46', 5.4);
+    ctx.strokeStyle = '#c98f52';
+    ctx.lineWidth = 5.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(dx - 18, dy - 4);
+    ctx.quadraticCurveTo(dx - 30, dy - 14, dx - 26, dy - 24);
+    ctx.stroke();
+  }
+  // ambient: snowfall, and two small skaters circling the back of the rink
+  // on the shared clock, identical on both panels
+  const glide = Math.sin(t * 0.32) * 168;
+  skater(300 + glide, 376 + Math.cos(t * 0.32) * 7, 0.52, '#2e9e6b', '#e5534b', '#e5534b', Math.cos(t * 0.32) > 0 ? 1 : -1);
+  skater(300 - glide, 384 - Math.cos(t * 0.32) * 7, 0.46, '#e8873c', '#2c6e9e', '#6ab0e0', Math.cos(t * 0.32) > 0 ? -1 : 1);
+  falling(ctx, t, 2311, 64, ['#ffffff', '#eaf4fc'], { size: 2.5, speed: 30, sway: 16 });
+}
+
+function library(ctx, alt, t = 0) {
+  // A fireside library: twin bookshelves, an arched window on the night, a
+  // mantel clock and candle, an armchair, a globe and a sleeping cat.
+  sky(ctx, [[0, '#2e2a4a'], [0.7, '#3d3054'], [1, '#46365a']]);
+  speckles(ctx, 307, 40, 0, 4, 600, 380, '#c9b8e8', 1.1);
+  // floorboards and rug
+  ctx.fillStyle = '#5d3d28';
+  ctx.fillRect(0, 386, 600, 84);
+  for (let i = 0; i < 9; i++) line(ctx, i * 76, 386, i * 76 - 26, 470, 'rgba(30,18,10,0.35)', 3);
+  for (const fy of [408, 434]) line(ctx, 0, fy, 600, fy, 'rgba(30,18,10,0.25)', 2.6);
+  ellipse(ctx, 300, 442, 196, 31, '#7a2e3e');
+  ellipse(ctx, 300, 442, 168, 25, '#96607f');
+  ellipse(ctx, 300, 442, 128, 18, '#c98aa8');
+  ellipse(ctx, 300, 442, 84, 12, '#7a2e3e');
+  // bookshelves: seeded spines, identical on both panels; one thick book
+  // on the left shelf is the planted difference, drawn over the row
+  const shelf = (x, seed) => {
+    rr(ctx, x, 48, 152, 340, 5, '#4a3220');
+    rr(ctx, x + 8, 56, 136, 324, 3, '#33241a');
+    const palette = ['#c0392b', '#2c6e9e', '#2e7d54', '#e8a13c', '#7a4a9e',
+      '#b5533c', '#2c8c7a', '#c94f7c', '#8a5a36', '#33566b'];
+    for (let row = 0; row < 4; row++) {
+      const base = 132 + row * 78;
+      const rand = rng(seed + row * 31);
+      let bx = x + 14;
+      let i = 0;
+      while (bx < x + 128) {
+        const bw = 11 + rand() * 9;
+        const bh = 48 + rand() * 17;
+        if (rand() > 0.92) { bx += 13; continue; }
+        rr(ctx, bx, base - bh, bw, bh, 2, palette[(i * 7 + row * 3 + seed) % palette.length]);
+        line(ctx, bx + 2, base - bh + 8, bx + bw - 2, base - bh + 8, 'rgba(243,229,195,0.65)', 2.2);
+        if (rand() > 0.6) line(ctx, bx + 2, base - 9, bx + bw - 2, base - 9, 'rgba(243,229,195,0.5)', 2);
+        bx += bw + 2.4;
+        i++;
+      }
+      rr(ctx, x + 8, base, 136, 7, 2, '#5d3d24');
+    }
+    rr(ctx, x - 3, 42, 158, 11, 4, '#5d3d24');
+    ellipse(ctx, x + 76, 392, 84, 7, 'rgba(20,12,8,0.35)');
+  };
+  shelf(24, 5);
+  shelf(424, 11);
+  // the thick book, second row of the left shelf
+  rr(ctx, 138, 158, 21, 52, 3, alt('book') ? '#2c8c7a' : '#c0392b');
+  line(ctx, 141, 168, 156, 168, '#f2c14e', 3);
+  line(ctx, 141, 198, 156, 198, '#f2c14e', 3);
+  circle(ctx, 148, 183, 4.4, '#f2c14e');
+  // rolling ladder against the right shelf
+  line(ctx, 396, 402, 448, 118, '#8a5a36', 7);
+  line(ctx, 428, 402, 472, 118, '#8a5a36', 7);
+  for (let i = 0; i < 7; i++) {
+    const ly = 372 - i * 40;
+    line(ctx, 402 + i * 7.4, ly, 434 + i * 6.4, ly, '#a9713f', 5.4);
+  }
+  circle(ctx, 396, 406, 8, '#4a3220');
+  circle(ctx, 428, 406, 8, '#4a3220');
+  // arched window on the night, curtains either side
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(238, 268);
+  ctx.lineTo(238, 118);
+  ctx.arc(300, 118, 62, Math.PI, 0);
+  ctx.lineTo(362, 268);
+  ctx.closePath();
+  ctx.clip();
+  sky(ctx, [[0, '#1d2a52'], [0.65, '#2c3a6e'], [1, '#4a4a7e']]);
+  speckles(ctx, 331, 46, 240, 58, 360, 210, '#ffe8c8', 1.3);
+  glow(ctx, 330, 96, 44, 'rgba(240,232,200,0.4)');
+  circle(ctx, 330, 96, 19, '#f6ecd2');
+  circle(ctx, 340, 89, 16, '#24315e');
+  if (alt('star')) star(ctx, 268, 100, 1.05);
+  ellipse(ctx, 262, 276, 96, 34, '#2c3a5e');
+  ellipse(ctx, 352, 282, 92, 30, '#232f52');
+  for (const [px, ps] of [[258, 0.42], [286, 0.34], [340, 0.4]]) {
+    pine(ctx, px, 262, ps, '#1a2c44', '#22385a', true);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#8a6a42';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(238, 268);
+  ctx.lineTo(238, 118);
+  ctx.arc(300, 118, 62, Math.PI, 0);
+  ctx.lineTo(362, 268);
+  ctx.stroke();
+  line(ctx, 300, 58, 300, 268, '#8a6a42', 5);
+  line(ctx, 238, 176, 362, 176, '#8a6a42', 5);
+  rr(ctx, 226, 266, 148, 11, 4, '#6b4a2a');
+  // curtains: the left one may change colour
+  const curtain = (x, flip, color) => {
+    poly(ctx, [[x, 44], [x + flip * 34, 44], [x + flip * 22, 168],
+      [x + flip * 30, 272], [x + flip * 4, 272], [x + flip * 10, 168]], color);
+    poly(ctx, [[x + flip * 12, 48], [x + flip * 20, 48], [x + flip * 15, 168],
+      [x + flip * 19, 268], [x + flip * 11, 268]], 'rgba(0,0,0,0.18)');
+    circle(ctx, x + flip * 17, 182, 6, '#f2c14e');
+  };
+  curtain(212, 1, alt('curtain') ? '#2c7a8c' : '#7a2e3e');
+  curtain(388, -1, '#7a2e3e');
+  line(ctx, 204, 42, 396, 42, '#c98f3c', 5);
+  circle(ctx, 202, 42, 7, '#c98f3c');
+  circle(ctx, 398, 42, 7, '#c98f3c');
+  // fireplace under the window, flames on the shared clock
+  rr(ctx, 242, 292, 116, 110, 5, '#6e4a3a');
+  for (let i = 0; i < 4; i++) line(ctx, 246, 318 + i * 22, 354, 318 + i * 22, 'rgba(40,22,16,0.35)', 2.6);
+  rr(ctx, 232, 282, 136, 13, 4, '#8a5a36');
+  ctx.fillStyle = '#241418';
+  ctx.beginPath();
+  ctx.moveTo(266, 402);
+  ctx.lineTo(266, 344);
+  ctx.arc(300, 344, 34, Math.PI, 0);
+  ctx.lineTo(334, 402);
+  ctx.closePath();
+  ctx.fill();
+  glow(ctx, 300, 372, 58 + flicker(t, 300) * 22, 'rgba(255,150,60,0.5)');
+  line(ctx, 276, 396, 322, 388, '#4a2c1c', 9);
+  line(ctx, 322, 398, 280, 386, '#5d3a24', 9);
+  for (let i = 0; i < 3; i++) {
+    const fx = 284 + i * 16;
+    const fh = 30 + Math.sin(t * 6.2 + i * 2.1) * 7 + flicker(t, fx) * 12;
+    poly(ctx, [[fx - 10, 394], [fx + 10, 394], [fx + Math.sin(t * 4.4 + i) * 4, 394 - fh]],
+      i === 1 ? '#ffb347' : '#f2762e');
+    poly(ctx, [[fx - 5, 394], [fx + 5, 394], [fx, 394 - fh * 0.55]], '#ffe89a');
+  }
+  rr(ctx, 252, 400, 96, 8, 3, '#54403a');
+  // mantel clock and candle
+  rr(ctx, 250, 238, 38, 44, 14, '#5d3d24');
+  circle(ctx, 269, 261, 14.5, '#f6ecd2');
+  ring(ctx, 269, 261, 14.5, '#c98f3c', 3);
+  const clockA = alt('clock') ? -Math.PI / 2 : Math.PI * 0.75;
+  line(ctx, 269, 261, 269 + Math.cos(clockA) * 9, 261 + Math.sin(clockA) * 9, '#33270a', 3.4);
+  line(ctx, 269, 261, 278, 253, '#33270a', 2.6);
+  rr(ctx, 326, 252, 11, 30, 3, '#f3e5c3');
+  line(ctx, 331, 252, 331, 246, '#4a3220', 2.2);
+  if (!alt('candle')) {
+    glow(ctx, 331, 240, 24 + flicker(t, 331) * 12, 'rgba(255,190,90,0.55)');
+    ellipse(ctx, 331, 240, 4.6, 8, '#ffd76a');
+    ellipse(ctx, 331, 243, 2.2, 4.4, '#fff3c8');
+  }
+  // little plant and stacked books on the mantel
+  poly(ctx, [[292, 282], [308, 282], [304, 266], [296, 266]], '#b5533c');
+  ellipse(ctx, 293, 260, 9, 5, '#2e9e6b', -0.6);
+  ellipse(ctx, 307, 258, 9, 5, '#35915f', 0.6);
+  ellipse(ctx, 300, 252, 8, 5.4, '#2e7d54', 0);
+  // armchair with an open book and a throw
+  ellipse(ctx, 138, 456, 74, 10, 'rgba(20,12,8,0.4)');
+  rr(ctx, 84, 322, 108, 104, 26, '#6e3a5e');
+  rr(ctx, 96, 334, 84, 80, 20, '#7d466c');
+  ellipse(ctx, 88, 402, 24, 34, '#5d2f4e');
+  ellipse(ctx, 188, 402, 24, 34, '#5d2f4e');
+  rr(ctx, 100, 398, 76, 34, 12, '#96607f');
+  poly(ctx, [[96, 360], [128, 352], [134, 416], [102, 424]], '#2c8c7a');
+  poly(ctx, [[102, 392], [131, 386], [133, 402], [104, 408]], '#f2c14e');
+  for (const lx of [104, 168]) rr(ctx, lx, 430, 10, 24, 3, '#4a3220');
+  poly(ctx, [[118, 398], [146, 390], [146, 408], [118, 414]], '#f6ecd2');
+  poly(ctx, [[146, 390], [174, 398], [174, 414], [146, 408]], '#efe0c0');
+  line(ctx, 146, 390, 146, 408, '#c9b088', 2.4);
+  // side table with teapot; the double adds a second cup
+  ellipse(ctx, 214, 390, 30, 8, '#6b4a2a');
+  line(ctx, 214, 394, 214, 440, '#4a3220', 6);
+  ellipse(ctx, 214, 444, 22, 6, '#4a3220');
+  ellipse(ctx, 202, 376, 15, 11, '#2c6e9e');
+  poly(ctx, [[188, 374], [176, 366], [186, 382]], '#2c6e9e');
+  ctx.strokeStyle = '#2c6e9e';
+  ctx.lineWidth = 4.4;
+  ctx.beginPath();
+  ctx.arc(218, 374, 8, -1.2, 1.2);
+  ctx.stroke();
+  circle(ctx, 202, 364, 4.4, '#f2c14e');
+  ellipse(ctx, 196, 388, 9, 3.4, '#f3e5c3');
+  rr(ctx, 190, 380, 12, 8, 3, '#f3e5c3');
+  if (alt('cup')) {
+    ellipse(ctx, 228, 388, 9, 3.4, '#f3e5c3');
+    rr(ctx, 222, 380, 12, 8, 3, '#ff8fab');
+  }
+  // globe on its stand, oceans may turn violet
+  ellipse(ctx, 478, 458, 44, 8, 'rgba(20,12,8,0.4)');
+  line(ctx, 478, 422, 478, 448, '#6b4a2a', 7);
+  line(ctx, 478, 448, 448, 460, '#6b4a2a', 6);
+  line(ctx, 478, 448, 508, 460, '#6b4a2a', 6);
+  glow(ctx, 478, 384, 56, 'rgba(140,180,255,0.18)');
+  circle(ctx, 478, 384, 37, alt('globe') ? '#7a4a9e' : '#2c7ab8');
+  ellipse(ctx, 462, 368, 15, 10, '#57b368', -0.5);
+  ellipse(ctx, 492, 392, 13, 9, '#e8c33c', 0.5);
+  ellipse(ctx, 470, 402, 10, 7, '#2e9e6b', 0.3);
+  ellipse(ctx, 496, 362, 8, 6, '#57b368', -0.3);
+  ctx.strokeStyle = '#c98f3c';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.ellipse(478, 384, 44, 15, -0.42, 0, Math.PI * 2);
+  ctx.stroke();
+  circle(ctx, 464, 362, 7, 'rgba(255,255,255,0.35)');
+  // book stack by the fireplace and a reading lamp's warm pool
+  rr(ctx, 368, 428, 52, 13, 3, '#2c6e9e');
+  rr(ctx, 374, 415, 44, 13, 3, '#c0392b');
+  rr(ctx, 380, 402, 36, 13, 3, '#2e7d54');
+  glow(ctx, 138, 372, 96, 'rgba(255,190,90,0.16)');
+  // the cat, asleep on the rug in the double
+  if (alt('cat')) {
+    const cx = 302;
+    const cy = 437;
+    ellipse(ctx, cx, cy + 10, 42, 8, 'rgba(40,16,24,0.35)');
+    ellipse(ctx, cx, cy, 36, 17, '#d97b36');
+    circle(ctx, cx + 30, cy - 8, 15, '#e8873c');
+    poly(ctx, [[cx + 19, cy - 17], [cx + 22, cy - 29], [cx + 29, cy - 19]], '#d97b36');
+    poly(ctx, [[cx + 33, cy - 19], [cx + 41, cy - 28], [cx + 43, cy - 15]], '#d97b36');
+    ctx.strokeStyle = '#4a2c1c';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx + 35, cy - 8, 5, 0.3, Math.PI - 0.6);
+    ctx.stroke();
+    ellipse(ctx, cx + 42, cy - 2, 4, 3, '#c94f7c');
+    for (const dx of [-20, -8, 4]) line(ctx, cx + dx, cy - 14, cx + dx, cy - 3, 'rgba(122,58,20,0.55)', 3.6);
+    ellipse(ctx, cx + 8, cy + 8, 20, 9, '#f2c894');
+    ctx.strokeStyle = '#d97b36';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 34, cy + 4);
+    ctx.quadraticCurveTo(cx - 52, cy - 6, cx - 44, cy - 20);
+    ctx.stroke();
+  }
+  // ambient: dust motes in the firelight and steam from the teapot,
+  // both pure functions of the shared clock
+  falling(ctx, t, 2713, 26, ['rgba(255,226,170,0.85)'], { size: 1.7, speed: 9, sway: 22 });
+  for (let i = 0; i < 3; i++) {
+    const phase = (t * 0.3 + i / 3) % 1;
+    ctx.globalAlpha = 0.4 * (1 - phase);
+    ellipse(ctx, 186 + Math.sin(t * 2 + i * 2.2) * 4, 362 - phase * 34,
+      4.5 + phase * 6, 7 + phase * 8, '#f4f0ff');
+  }
+  ctx.globalAlpha = 1;
+}
+
 export const SCENES = [
   {
     id: 'harbor', title: 'Harbor Dawn', subtitle: 'The keeper lights the last lantern',
@@ -1402,6 +1827,34 @@ export const SCENES = [
       { id: 'hat', x: 84, y: 352, r: 28, label: "the scarecrow's hat turned teal" },
       { id: 'sunflower', x: 199, y: 398, r: 30, label: 'an extra sunflower bloomed' },
       { id: 'pumpkinFace', x: 438, y: 434, r: 34, label: 'the great pumpkin was carved' },
+    ],
+  },
+  {
+    id: 'winter', title: 'Winter Village Rink', subtitle: 'Skaters under the clock tower',
+    seconds: 130, paint: winter,
+    diffs: [
+      { id: 'clock', x: 300, y: 196, r: 32, label: 'the tower clock shows a different hour' },
+      { id: 'window', x: 529, y: 259, r: 28, label: 'a cottage window went dark' },
+      { id: 'smoke', x: 142, y: 152, r: 30, label: 'an extra smoke puff rose' },
+      { id: 'star', x: 58, y: 238, r: 30, label: 'a star appeared on the tall pine' },
+      { id: 'scarf', x: 180, y: 376, r: 32, label: "the skater's scarf turned teal" },
+      { id: 'lamp', x: 504, y: 290, r: 30, label: 'a rink lamp went out' },
+      { id: 'pennant', x: 300, y: 334, r: 30, label: 'the middle pennant turned violet' },
+      { id: 'dog', x: 432, y: 442, r: 34, label: 'a dog settled by the bench' },
+    ],
+  },
+  {
+    id: 'library', title: 'Fireside Library', subtitle: 'Books, firelight and a sleeping cat',
+    seconds: 125, paint: library,
+    diffs: [
+      { id: 'book', x: 148, y: 184, r: 30, label: 'the thick book turned teal' },
+      { id: 'curtain', x: 230, y: 150, r: 32, label: 'a curtain turned teal' },
+      { id: 'star', x: 268, y: 100, r: 28, label: 'a star appeared in the window' },
+      { id: 'clock', x: 269, y: 262, r: 26, label: 'the mantel clock shows a different hour' },
+      { id: 'candle', x: 331, y: 248, r: 26, label: 'the mantel candle went out' },
+      { id: 'cup', x: 228, y: 384, r: 26, label: 'a second cup appeared' },
+      { id: 'globe', x: 478, y: 384, r: 38, label: "the globe's oceans turned violet" },
+      { id: 'cat', x: 302, y: 437, r: 36, label: 'a cat fell asleep on the rug' },
     ],
   },
 ];

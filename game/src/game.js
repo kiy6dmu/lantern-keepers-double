@@ -1,4 +1,4 @@
-// Game state and rules: eight scenes, eight differences each, a clock that
+// Game state and rules: ten scenes, eight differences each, a clock that
 // wrong clicks and hints can hurt, streaks that pay, a lens for close work,
 // three difficulties (D), a title screen, run-wide stats for the clear/win
 // summaries, and confetti when a scene clears.

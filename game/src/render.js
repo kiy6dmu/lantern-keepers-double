@@ -36,7 +36,7 @@ function chip(ctx, x, y, w, label, value, accent = PALETTE.ink) {
 }
 
 // Scene selector dots in the footer; main.js hit-tests the same geometry.
-export const SCENE_DOT = { x0: 856, step: 52, y: 663, r: 19 };
+export const SCENE_DOT = { x0: 848, step: 44, y: 663, r: 17 };
 
 function panelOrigin(panel) {
   return { x: panel === 0 ? PANEL.leftX : PANEL.rightX, y: PANEL.top };
@@ -183,19 +183,19 @@ function titleOverlay(ctx, game) {
   ctx.stroke();
   lantern(ctx, 640, 168, 1.3);
   text(ctx, "The Lantern Keeper's Double", 640, 240, 42, PALETTE.ink, 'center', FONT, 700);
-  text(ctx, 'Eight picture-book scenes, each hiding 8 differences.', 640, 282, 19, PALETTE.muted, 'center');
+  text(ctx, 'Ten picture-book scenes, each hiding 8 differences.', 640, 282, 19, PALETTE.muted, 'center');
   text(ctx, 'Circle them on either picture before the light fades.', 640, 310, 19, PALETTE.muted, 'center');
   text(ctx, 'Streaks pay extra · wrong click −5s · hint −150 · lens magnifies', 640, 346, 16, PALETTE.gold, 'center');
   SCENES.forEach((scene, i) => {
     const x = i % 2 ? 676 : 404;
-    const y = 392 + Math.floor(i / 2) * 34;
+    const y = 384 + Math.floor(i / 2) * 30;
     circle(ctx, x, y, 13, 'rgba(255,255,255,0.12)');
     text(ctx, String(i + 1), x, y + 1, 14, PALETTE.gold, 'center');
     text(ctx, scene.title, x + 24, y + 1, 17, PALETTE.ink, 'left');
   });
   rr(ctx, 500, 544, 280, 54, 27, PALETTE.gold);
   text(ctx, 'Begin the hunt', 640, 572, 21, '#33270a', 'center');
-  text(ctx, `Click or press Enter · D difficulty (${game.difficultyName}) · 1–8 jump scenes`,
+  text(ctx, `Click or press Enter · D difficulty (${game.difficultyName}) · 1–0 jump scenes`,
     640, 612, 14, PALETTE.muted, 'center');
 }
 

@@ -1,4 +1,4 @@
-// Screenshot staging behind ?shot=cover|alpine|rooftop|coral|market|railway.
+// Screenshot staging behind ?shot=cover|alpine|rooftop|coral|market|railway|winter|library.
 // Each scene is
 // the real game mid-hunt: some differences already circled, several still
 // hidden, the counter showing how many remain — exactly what a player sees.
@@ -34,10 +34,22 @@ const STAGES = {
     scene: 6, found: ['bigLantern', 'oranges', 'cat'],
     score: 8960, streak: 3, timeLeft: 92, difficulty: 1, lens: null,
   },
-  // Autumn railway, the new eighth scene.
+  // Autumn railway, the eighth scene.
   railway: {
     scene: 7, found: ['carColor', 'hat', 'pumpkinFace'],
     score: 10480, streak: 3, timeLeft: 84, difficulty: 1, lens: null,
+  },
+  // Winter village rink, the new ninth scene: clock, scarf and star circled;
+  // window, smoke, lamp, pennant and dog still hiding in the snow.
+  winter: {
+    scene: 8, found: ['clock', 'scarf', 'star'],
+    score: 11860, streak: 3, timeLeft: 88, difficulty: 1, lens: null,
+  },
+  // Fireside library, the new tenth scene: book, globe and cat circled;
+  // curtain, star, clock, candle and cup still hiding in the firelight.
+  library: {
+    scene: 9, found: ['book', 'globe', 'cat'],
+    score: 13240, streak: 3, timeLeft: 82, difficulty: 1, lens: null,
   },
 };
 
