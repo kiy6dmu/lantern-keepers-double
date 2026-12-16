@@ -18,8 +18,15 @@ export const RULES = {
   streakBonus: 40,
   sceneClearBonusPerSecond: 4,
   lensZoom: 1.9,
-  lensRadius: 86,
+  lensRadius: 68,
 };
+
+// Difficulty (D cycles): relaxed gives time, brisk pays for speed.
+export const DIFFICULTIES = [
+  { name: 'Relaxed', time: 1.4, score: 0.8 },
+  { name: 'Standard', time: 1, score: 1 },
+  { name: 'Brisk', time: 0.72, score: 1.5 },
+];
 
 export const PALETTE = {
   backdrop: '#141a2e',

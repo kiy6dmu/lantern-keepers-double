@@ -1,6 +1,7 @@
 // Boot, input and the frame loop. Mouse clicks either panel; the arrow keys
 // move a gold ring and Enter picks; H hints, L toggles the lens, P pauses,
-// M mutes, 1-6 jump between scenes. ?shot=<name> stages a screenshot scene.
+// M mutes, D cycles difficulty, 1-6 jump between scenes.
+// ?shot=<name> stages a screenshot scene.
 
 import { FIELD, PANEL } from './config.js';
 import { Game } from './game.js';
@@ -86,7 +87,7 @@ function pressButton(id) {
   if (id === 'hint') game.hint();
   else if (id === 'lens') { game.lens.on = !game.lens.on; play('click'); }
   else if (id === 'pause') { game.togglePause(); play('click'); }
-  else if (id === 'restart') { game.startScene(game.sceneIndex); play('click'); }
+  else if (id === 'restart') { game.restartScene(); play('click'); }
   else if (id === 'mute') { setMuted(!isMuted()); if (!isMuted()) play('click'); }
 }
 
@@ -119,6 +120,7 @@ window.addEventListener('keydown', (event) => {
   else if (key === 'l') pressButton('lens');
   else if (key === 'p' || key === 'escape') pressButton('pause');
   else if (key === 'm') pressButton('mute');
+  else if (key === 'd') game.cycleDifficulty();
   else if (/^[1-6]$/.test(key)) game.startScene(Number(key) - 1);
 });
 

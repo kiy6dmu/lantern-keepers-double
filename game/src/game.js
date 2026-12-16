@@ -1,13 +1,15 @@
 // Game state and rules: six scenes, eight differences each, a clock that
-// wrong clicks and hints can hurt, streaks that pay, and a lens for close work.
+// wrong clicks and hints can hurt, streaks that pay, a lens for close work,
+// three difficulties (D), and confetti when a scene clears.
 
-import { RULES } from './config.js';
+import { RULES, DIFFICULTIES } from './config.js';
 import { SCENES } from './scenes.js';
 
 export class Game {
   constructor(onEvent) {
     this.onEvent = onEvent ?? (() => {});
     this.sceneIndex = 0;
+    this.difficulty = 1; // index into DIFFICULTIES
     this.score = 0;
     this.totalFound = 0;
     this.state = 'play'; // play | clear | over | win | paused
@@ -26,6 +28,10 @@ export class Game {
     return this.scene.diffs.length - this.found.size;
   }
 
+  get difficultyName() {
+    return DIFFICULTIES[this.difficulty].name;
+  }
+
   startScene(index, resetScore = false) {
     this.sceneIndex = Math.max(0, Math.min(SCENES.length - 1, index));
     if (resetScore) {
@@ -38,7 +44,8 @@ export class Game {
     this.bestStreak = 0;
     this.hintsUsed = 0;
     this.wrongClicks = 0;
-    this.timeLeft = this.scene.seconds;
+    this.sceneSeconds = Math.round(this.scene.seconds * DIFFICULTIES[this.difficulty].time);
+    this.timeLeft = this.sceneSeconds;
     this.hintId = null;
     this.hintUntil = 0;
     this.wrongMarks = [];
@@ -55,7 +62,7 @@ export class Game {
   /** A click (or Enter) at panel-space x,y on panel 0 (left) or 1 (right). */
   pick(panel, x, y) {
     if (this.state === 'clear') return this.next();
-    if (this.state === 'over') return this.startScene(this.sceneIndex);
+    if (this.state === 'over') return this.restartScene();
     if (this.state === 'win') return this.startScene(0, true);
     if (this.state !== 'play') return;
     const now = performance.now() / 1000;
@@ -68,7 +75,10 @@ export class Game {
       this.totalFound += 1;
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
-      const gained = RULES.findPoints + (this.streak - 1) * RULES.streakBonus;
+      const gained = Math.round(
+        (RULES.findPoints + (this.streak - 1) * RULES.streakBonus)
+        * DIFFICULTIES[this.difficulty].score,
+      );
       this.score += gained;
       if (this.hintId === hit.id) this.hintId = null;
       this.burst(panel, hit.x, hit.y);
@@ -94,16 +104,35 @@ export class Game {
     }
   }
 
-  burst(panel, x, y) {
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
+  burst(panel, x, y, count = 16) {
+    const colors = ['#f2c14e', '#57e389', '#ff8fab', '#6ee7ff', '#ffd76a'];
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
       this.particles.push({
         panel, x, y,
         vx: Math.cos(a) * (36 + (i % 5) * 14),
         vy: Math.sin(a) * (36 + (i % 5) * 14) - 24,
         born: performance.now() / 1000,
+        color: colors[i % colors.length],
       });
     }
+  }
+
+  /** Restart the current scene without double-counting finds already made. */
+  restartScene() {
+    if (this.state === 'play' || this.state === 'paused' || this.state === 'over') {
+      this.totalFound -= this.found.size;
+    }
+    this.startScene(this.sceneIndex);
+  }
+
+  /** D: cycle Relaxed -> Standard -> Brisk, restarting the scene at the new pace. */
+  cycleDifficulty() {
+    this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length;
+    const d = DIFFICULTIES[this.difficulty];
+    this.restartScene();
+    this.say(`${d.name} pace — ${this.sceneSeconds}s on the clock, finds pay ×${d.score}`, 3);
+    this.onEvent('click', `${d.name} difficulty.`);
   }
 
   hint() {
@@ -123,6 +152,12 @@ export class Game {
     const bonus = Math.ceil(this.timeLeft) * RULES.sceneClearBonusPerSecond;
     this.score += bonus;
     this.clearBonus = bonus;
+    // confetti over both pictures to celebrate the clear
+    for (const panel of [0, 1]) {
+      for (const [x, y] of [[150, 140], [300, 100], [450, 140], [220, 240], [390, 240]]) {
+        this.burst(panel, x, y, 22);
+      }
+    }
     if (this.sceneIndex === SCENES.length - 1) {
       this.state = 'win';
       this.onEvent('clear', `Every scene cleared. Final score ${this.score}.`);

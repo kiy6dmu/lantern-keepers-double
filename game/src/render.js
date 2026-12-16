@@ -4,7 +4,7 @@
 
 import { FIELD, PANEL, PALETTE, FONT, FONT_UI, RULES } from './config.js';
 import { SCENES } from './scenes.js';
-import { circle, ellipse, rr, ring, line, speckles, lantern, glow } from './paint.js';
+import { circle, ellipse, rr, ring, line, speckles, lantern, glow, panelFinish, rng, star } from './paint.js';
 import { isMuted } from './audio.js';
 
 export const BUTTONS = [
@@ -50,6 +50,7 @@ function drawPanel(ctx, game, panel, now) {
   ctx.clip();
   ctx.translate(ox, oy);
   scene.paint(ctx, (id) => panel === 1 && scene.diffs.some((d) => d.id === id));
+  panelFinish(ctx);
   // hint glow on both pictures
   if (game.hintId && now < game.hintUntil) {
     const d = scene.diffs.find((v) => v.id === game.hintId);
@@ -83,7 +84,7 @@ function drawPanel(ctx, game, panel, now) {
     if (p.panel !== panel) continue;
     const age = now - p.born;
     ctx.globalAlpha = Math.max(0, 1 - age / 0.85);
-    circle(ctx, p.x + p.vx * age, p.y + p.vy * age + 90 * age * age, 3.4, PALETTE.gold);
+    circle(ctx, p.x + p.vx * age, p.y + p.vy * age + 90 * age * age, 3.4, p.color ?? PALETTE.gold);
     ctx.globalAlpha = 1;
   }
   // keyboard cursor
@@ -116,6 +117,7 @@ function drawLens(ctx, game) {
   ctx.translate(-game.lens.x, -game.lens.y);
   const scene = game.scene;
   scene.paint(ctx, (id) => game.lens.panel === 1 && scene.diffs.some((d) => d.id === id));
+  panelFinish(ctx);
   for (const d of scene.diffs) {
     if (game.found.has(d.id)) ring(ctx, d.x, d.y, Math.max(25, d.r - 2), PALETTE.found, 4);
   }
@@ -126,9 +128,25 @@ function drawLens(ctx, game) {
   circle(ctx, cx, cy, 3, PALETTE.gold);
 }
 
-function overlay(ctx, title, lines, action) {
+function overlay(ctx, title, lines, action, celebrate = false) {
   ctx.fillStyle = 'rgba(10,13,26,0.66)';
   ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+  if (celebrate) {
+    const rand = rng(4242);
+    const colors = ['#f2c14e', '#57e389', '#ff8fab', '#6ee7ff', '#ffd76a', '#c39bff'];
+    for (let i = 0; i < 130; i++) {
+      ctx.save();
+      ctx.translate(rand() * FIELD.width, rand() * FIELD.height);
+      ctx.rotate(rand() * Math.PI);
+      ctx.globalAlpha = 0.55 + rand() * 0.45;
+      rr(ctx, -5, -2.5, 10, 5, 2, colors[i % colors.length]);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    star(ctx, 420, 250, 1.5);
+    star(ctx, 860, 250, 1.5);
+    star(ctx, 640, 168, 1.9);
+  }
   rr(ctx, 390, 196, 500, 300, 24, '#1d2440');
   ctx.strokeStyle = PALETTE.gold;
   ctx.lineWidth = 2.5;
@@ -148,12 +166,12 @@ export function draw(ctx, game, now) {
   bg.addColorStop(1, PALETTE.backdropEdge);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, FIELD.width, FIELD.height);
-  speckles(ctx, 5, 90, 0, 0, FIELD.width, 110, '#cfd8ff', 1.4);
+  speckles(ctx, 5, 150, 0, 0, FIELD.width, FIELD.height, '#cfd8ff', 1.4);
 
   // header
   lantern(ctx, 44, 50, 0.95);
   text(ctx, "The Lantern Keeper's Double", 78, 38, 31, PALETTE.ink, 'left', FONT, 700);
-  text(ctx, `${game.sceneIndex + 1} of ${SCENES.length} · ${game.scene.title} — ${game.scene.subtitle}`, 79, 70, 16, PALETTE.muted);
+  text(ctx, `${game.sceneIndex + 1} of ${SCENES.length} · ${game.scene.title} — ${game.scene.subtitle} · ${game.difficultyName}`, 79, 70, 16, PALETTE.muted);
   chip(ctx, 640, 22, 132, 'SCORE', String(game.score), PALETTE.gold);
   chip(ctx, 786, 22, 118, 'STREAK', game.streak > 1 ? `×${game.streak}` : '—');
   const secs = Math.ceil(game.timeLeft);
@@ -167,7 +185,7 @@ export function draw(ctx, game, now) {
     circle(ctx, x, 63, 6.5, i < game.found.size ? '#33270a' : 'rgba(51,39,10,0.3)');
   }
   // time bar
-  const frac = Math.max(0, game.timeLeft / game.scene.seconds);
+  const frac = Math.max(0, Math.min(1, game.timeLeft / (game.sceneSeconds || game.scene.seconds)));
   rr(ctx, 24, 96, 1232, 8, 4, 'rgba(255,255,255,0.12)');
   rr(ctx, 24, 96, 1232 * frac, 8, 4, frac < 0.16 ? PALETTE.wrong : PALETTE.lantern);
 
@@ -191,13 +209,19 @@ export function draw(ctx, game, now) {
     circle(ctx, x, 663, 19, i === game.sceneIndex ? PALETTE.gold : 'rgba(255,255,255,0.12)');
     text(ctx, String(i + 1), x, 664, 16, i === game.sceneIndex ? '#33270a' : PALETTE.muted, 'center');
   });
-  text(ctx, 'Click either picture · Arrows + Enter · wrong click −5s', 1256, 618, 14, PALETTE.muted, 'right');
+  text(ctx, 'Click either picture · wrong click −5s', 24, 618, 14, PALETTE.muted);
+  text(ctx, 'Arrows + Enter · D difficulty', 1256, 618, 14, PALETTE.muted, 'right');
 
-  // toast message
+  // toast message, in the gap below the pictures so it never covers the art
   if (game.message && now < game.messageUntil && game.state === 'play') {
-    const w = Math.min(760, 40 + game.message.length * 9.2);
-    rr(ctx, 640 - w / 2, 552, w, 42, 21, 'rgba(13,17,32,0.82)');
-    text(ctx, game.message, 640, 574, 18, PALETTE.ink, 'center');
+    const w = Math.min(600, 40 + game.message.length * 8.6);
+    rr(ctx, 640 - w / 2, 598, w, 40, 20, 'rgba(13,17,32,0.88)');
+    ctx.strokeStyle = 'rgba(242,193,78,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(640 - w / 2, 598, w, 40, 20);
+    ctx.stroke();
+    text(ctx, game.message, 640, 619, 17, PALETTE.ink, 'center');
   }
 
   if (game.state === 'paused') {
@@ -205,7 +229,7 @@ export function draw(ctx, game, now) {
   } else if (game.state === 'clear') {
     overlay(ctx, `${game.scene.title} cleared!`,
       [`All ${game.scene.diffs.length} differences circled.`, `Time bonus +${game.clearBonus} · Score ${game.score}`],
-      `Next: ${SCENES[game.sceneIndex + 1].title}`);
+      `Next: ${SCENES[game.sceneIndex + 1].title}`, true);
   } else if (game.state === 'over') {
     overlay(ctx, 'The light faded…',
       [`${game.remaining} difference${game.remaining === 1 ? '' : 's'} stayed hidden in ${game.scene.title}.`, `Score ${game.score}`],
@@ -213,6 +237,6 @@ export function draw(ctx, game, now) {
   } else if (game.state === 'win') {
     overlay(ctx, 'Keeper of every light!',
       [`All ${SCENES.length} scenes cleared — ${game.totalFound} differences found.`, `Final score ${game.score}`],
-      'Play again');
+      'Play again', true);
   }
 }

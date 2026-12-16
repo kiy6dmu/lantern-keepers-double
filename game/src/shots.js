@@ -1,16 +1,37 @@
 // Screenshot staging behind ?shot=cover|alpine|rooftop|coral. Each scene is
 // the real game mid-hunt: some differences already circled, several still
 // hidden, the counter showing how many remain — exactly what a player sees.
+// Staging keeps the pictures themselves unobstructed: no toast banner over
+// the art, and the brass lens appears once, parked over a planter where it
+// magnifies detail without covering any still-hidden difference.
 
 const STAGES = {
-  cover: { scene: 0, found: ['stripe', 'flag', 'lantern'], score: 1240, streak: 3, timeLeft: 104, lens: { panel: 1, x: 452, y: 300 } },
-  alpine: { scene: 1, found: ['scarf', 'cabinWindow'], score: 2080, streak: 2, timeLeft: 96, lens: null },
-  rooftop: { scene: 4, found: ['shirt', 'bulb', 'tomato'], score: 5320, streak: 3, timeLeft: 78, lens: { panel: 0, x: 330, y: 396 } },
-  coral: { scene: 5, found: ['turtleSpot', 'fish', 'gem', 'coral'], score: 7410, streak: 4, timeLeft: 64, lens: null },
+  // Harbor at Brisk pace, three circled, sparkle still falling on the flag.
+  cover: {
+    scene: 0, found: ['stripe', 'flag', 'lantern'],
+    score: 1240, streak: 3, timeLeft: 104, difficulty: 2, lens: null, sparkle: 'flag',
+  },
+  // Alpine with the lantern hint glowing on the snowcap difference.
+  alpine: {
+    scene: 1, found: ['scarf', 'cabinWindow', 'sled'],
+    score: 2080, streak: 2, timeLeft: 96, difficulty: 1, lens: null, hint: 'snowcap',
+  },
+  // Rooftop with the lens over the tomato planter, magnifying a difference
+  // already circled; every still-hidden difference stays fully visible.
+  rooftop: {
+    scene: 4, found: ['shirt', 'tomato', 'catTail'],
+    score: 5320, streak: 3, timeLeft: 78, difficulty: 1, lens: { panel: 0, x: 108, y: 386 },
+  },
+  // Coral cove, three circled and five still hiding in the blue.
+  coral: {
+    scene: 5, found: ['turtleSpot', 'fish', 'coral'],
+    score: 7410, streak: 4, timeLeft: 64, difficulty: 1, lens: null,
+  },
 };
 
 export function stageShot(name, game) {
   const stage = STAGES[name] ?? STAGES.cover;
+  game.difficulty = stage.difficulty;
   game.startScene(stage.scene, true);
   const now = performance.now() / 1000;
   for (const id of stage.found) {
@@ -20,8 +41,22 @@ export function stageShot(name, game) {
   game.totalFound = stage.found.length;
   game.score = stage.score;
   game.streak = stage.streak;
+  game.bestStreak = stage.streak;
   game.timeLeft = stage.timeLeft;
   if (stage.lens) game.lens = { on: true, ...stage.lens };
-  game.say(`${game.scene.title} — ${game.remaining} differences still hidden`, 60);
+  if (stage.hint) {
+    game.hintId = stage.hint;
+    game.hintUntil = now + 60;
+  }
+  if (stage.sparkle) {
+    const d = game.scene.diffs.find((v) => v.id === stage.sparkle);
+    game.burst(0, d.x, d.y);
+    game.burst(1, d.x, d.y);
+    for (const p of game.particles) p.born = now - 0.3;
+  }
+  // No toast in screenshots: the header counter already says how many remain,
+  // and the pictures stay fully visible.
+  game.message = '';
+  game.messageUntil = 0;
   return game;
 }
